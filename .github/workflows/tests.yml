@@ -8,12 +8,12 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
       - name: Install
         run: pip install -r requirements.txt pytest
-      - name: Run the tests (a stand-in graph and a fake LLM: no key, no cost)
+      - name: "Run the tests (a stand-in graph and a fake LLM: no key, no cost)"
         run: python -m pytest -q
