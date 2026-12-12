@@ -188,7 +188,7 @@ docs/              technical guide, decisions log, UI integration guide, latest 
 
 ## Author
 
-**Gilad Tsfaty** · [LinkedIn](LINKEDIN_URL) · [giladtsfaty@gmail.com](mailto:giladtsfaty@gmail.com) ·
+**Gilad Tsfaty** · [LinkedIn](https://www.linkedin.com/in/gilad-tsfaty/) · [giladtsfaty@gmail.com](mailto:giladtsfaty@gmail.com) ·
 [GitHub](https://github.com/GiladTsfaty)
 
 ## License
