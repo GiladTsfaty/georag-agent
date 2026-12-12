@@ -1,4 +1,8 @@
-# GeoRAG agent
+# GeoRAG agent: technical guide
+
+> This guide was written for the team repository, [Corpus2GeoRAG](https://github.com/EtzionR/Corpus2GeoRAG),
+> where the agent lives in `AgentRag/`. Paths such as `AgentRag/.env`, `RUN_GEORAG.bat` and
+> `Graph_n_Geocoding/` refer to that repository. For an overview, see the [README](../README.md).
 
 > **Just want to run it (any team)?** On Windows, double-click **`RUN_GEORAG.bat`** in the repo root.
 > The first run installs everything (a few minutes) and asks once for the OpenRouter key, which it
@@ -28,7 +32,7 @@ Corpus → Texts → NER → Entities → Graph (+ Geocoding) → Agent → UI /
 | Corpus collection | Data team | The articles, split into paragraphs |
 | Entity extraction (NER) | NER team | PER / ORG / LOC mentions with their positions |
 | Knowledge graph + geocoding | Graph team | `Graph_n_Geocoding/with_dates/knowledge_graph.json.gz`, the graph with dates (the default since 2026-11-20; updated 2026-12-09 with the corpus's 3 refreshed pages): 167,112 nodes, 89,313 of them paragraphs and 9,213 dates; 21 typed relations with confidence; points and polygons; the INSIDE hierarchy; a date on each paragraph and relation record that has one. The graph without dates (`Graph_n_Geocoding/knowledge_graph.json.gz`) is the fallback |
-| **Agent (this folder)** | Agent team | Answers questions from the graph only |
+| **Agent (this repository)** | Gilad Tsfaty | Answers questions from the graph only |
 | UI + map | UI team | Calls the agent's two Python functions |
 
 ## What the agent does
@@ -49,7 +53,7 @@ paragraphs it relied on. Each question goes through six steps:
 Coordinates and sources always come from the graph, never from the LLM. `pipeline.py` runs the
 steps in order; `georag_agent.query()` and the test harness both use it, so tests see exactly what
 the UI gets. Every design choice and its evidence is in [DECISIONS_LOG.md](DECISIONS_LOG.md);
-problems found in the graph's data are in [GRAPH_TEAM_ISSUES.md](GRAPH_TEAM_ISSUES.md).
+problems found in the graph's data are in [GRAPH_TEAM_ISSUES.md](https://github.com/EtzionR/Corpus2GeoRAG/blob/main/AgentRag/GRAPH_TEAM_ISSUES.md) (team repository).
 
 ## Using it
 
@@ -328,9 +332,9 @@ launch.py         what RUN_GEORAG.bat runs: Python environment, key, graph check
 - **Data issues show through.** Wrong map points we could fix from the graph's own data are fixed
   on load (Dnipro, Kharkiv Oblast's region, Donbas); places with no right point anywhere get no pin.
   Words from Ukrainian names in brackets became places (`Україні`, near Maidan). Doubtful points
-  carry `uncertain`. Listed for the other teams in GRAPH_TEAM_ISSUES.md.
+  carry `uncertain`. Listed for the other teams in [GRAPH_TEAM_ISSUES.md](https://github.com/EtzionR/Corpus2GeoRAG/blob/main/AgentRag/GRAPH_TEAM_ISSUES.md).
 - **15 big pages are missing from the corpus** (Russia, Crimea, Moscow, Odesa, ...): "Where is
-  Russia?" answers only "Russia is a country." The list and how to add them: MISSING_PAGES.md.
+  Russia?" answers only "Russia is a country." The list and how to add them: [MISSING_PAGES.md](https://github.com/EtzionR/Corpus2GeoRAG/blob/main/AgentRag/MISSING_PAGES.md).
 - **A topic needs an area:** "Show me where drone attacks happened" asks the user to name a place or
   select one on the map; it doesn't search the whole graph (P2-75).
 - **Nested places stack on the map:** a city and its districts, streets and buildings are separate

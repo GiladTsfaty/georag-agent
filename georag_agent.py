@@ -26,7 +26,7 @@ Use from the UI (e.g. ui/app.py):
 Follow-ups: pass previous turns back as chat_history=[{"query": ..., "response": <the result dict>}];
 "tell me about number 13" then means place 13 of the previous result.
 
-Coordinates are [longitude, latitude] (GeoJSON order) everywhere. Full field list: AgentRag_README.md.
+Coordinates are [longitude, latitude] (GeoJSON order) everywhere. Full field list: docs/TECHNICAL_GUIDE.md.
 """
 from pathlib import Path
 from typing import Optional
@@ -78,7 +78,7 @@ def query(text_prompt: str, geo_location: Optional[dict] = None,
     When an answer falls short and the corpus has more about the question, the agent digs deeper in the
     same call: it takes about 10 s and the answer starts "I dug deeper for this answer ..." (P2-82).
 
-    Returns the result dict (see AgentRag_README.md). Raises AgentError (or a subclass) with a
+    Returns the result dict (see docs/TECHNICAL_GUIDE.md). Raises AgentError (or a subclass) with a
     message you can show to the user.
     """
     try:

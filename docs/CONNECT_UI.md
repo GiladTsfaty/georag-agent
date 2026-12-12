@@ -1,7 +1,7 @@
 # Connecting the UI to the GeoRAG agent
 
 For the UI team, and for any AI coding assistant helping you: this file has what you need to call
-the agent from `ui/app.py`. Every field is explained in [AgentRag_README.md](AgentRag_README.md).
+the agent from `ui/app.py`. Every field is explained in [TECHNICAL_GUIDE.md](TECHNICAL_GUIDE.md).
 
 Please don't edit files inside `AgentRag/`. If something there needs to change, tell the agent
 team and we'll change it.

@@ -9,6 +9,9 @@ what worked, what didn't, and why.
 
 Grouped by part of the flow. Newest phase first.
 
+Notes written for the other teams (`GRAPH_TEAM_ISSUES.md`, `UI_TEAM_NOTES.md`, `MISSING_PAGES.md`, `ner_review/`)
+are in the team repository's [`AgentRag/` folder](https://github.com/EtzionR/Corpus2GeoRAG/tree/main/AgentRag).
+
 ---
 
 ## Phase 2: the agent loop on the Vr6 graph (from 2026-10-20)
