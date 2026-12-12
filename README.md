@@ -9,7 +9,8 @@ every place on a map, and nothing the knowledge graph doesn't support.**
 
 Designed and built by **Gilad Tsfaty**, October–December 2026, as the agent of the team project
 [Corpus2GeoRAG](https://github.com/EtzionR/Corpus2GeoRAG).
-[LinkedIn](LINKEDIN_URL) · [giladtsfaty@gmail.com](mailto:giladtsfaty@gmail.com) · [GitHub](https://github.com/GiladTsfaty)
+
+[LinkedIn](https://www.linkedin.com/in/gilad-tsfaty/) · [giladtsfaty@gmail.com](mailto:giladtsfaty@gmail.com) · [GitHub](https://github.com/GiladTsfaty)
 
 ---
 
