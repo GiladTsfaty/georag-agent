@@ -16,7 +16,17 @@ Designed and built by **Gilad Tsfaty**, October–December 2026, as the agent of
 
 ## Demo
 
-> 🎬 Demo video: to be added.
+> 🎬 Demo video: 
+
+https://github.com/user-attachments/assets/a959e726-c28c-41eb-b923-41ba1ebb1b63
+
+
+
+
+
+
+
+
 
 ## What it does
 
