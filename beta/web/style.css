@@ -237,3 +237,6 @@ textarea:focus, input:focus { border-color: var(--accent); outline: none; }
   .chip { padding: 5px 9px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* Esri's place names are dim grey on its dark map: brighter, so they read like the old CARTO map */
+.leaflet-labels-pane { filter: brightness(1.6) contrast(1.15); }

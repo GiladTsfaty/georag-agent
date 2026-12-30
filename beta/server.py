@@ -434,7 +434,7 @@ def feedback(body: FeedbackBody, request: Request):
     if counter.take(visitor_of(request), "fb " + today(), FEEDBACK_PER_VISITOR_PER_DAY) is None:
         return error("Thanks! That's plenty of feedback for today.", 429)
     row = {"time": time.strftime("%Y-%m-%d %H:%M", time.gmtime()),
-           **{k: redact(v) for k, v in body.model_dump().items()}}
+           **{k: redact(v) if v is not None else "" for k, v in body.model_dump().items()}}   # no rating: an empty cell
     try:
         if FEEDBACK_URL:
             r = httpx.post(FEEDBACK_URL, json=row, timeout=15, follow_redirects=True)

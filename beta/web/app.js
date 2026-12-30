@@ -256,7 +256,7 @@ async function ask(text) {
   const turn = addTurn(question, geo);
   const box = turn.querySelector('.a');
   const t0 = performance.now();
-  const hint = key ? 'Usually 4–8 s. Digging deeper adds about 10 s.' : 'Free models can take 20–60 s.';
+  const hint = key ? 'Usually 5–15 s; about 20 s for a marked area.' : 'Free models often take 5–40 s.';
   box.innerHTML = `<div class="working"><span class="spinner"></span><span>Searching the graph… <span class="secs">0 s</span><br><span class="small">${hint}</span></span></div>`;
   const ticker = setInterval(() => { const s = box.querySelector('.secs'); if (s) s.textContent = `${Math.round((performance.now() - t0) / 1000)} s`; }, 1000);
   try {

@@ -8,9 +8,13 @@ What goes into the app:
 - the graph with dates, prepared once while the app is built (graph.pkl: it loads in about 3 s, not 13);
 - server.py and the page (web/).
 
-What it may spend: half a core and 2 GB while awake, one copy at most, asleep after 5 idle minutes. Even awake
-24/7 that is about $29 a month, under the Starter plan's $30 of free credit, and the workspace spend limit is $0.
-No Volumes: Modal bills their storage even when everything else has stopped.
+What it may spend: half a core reserved (up to one while it loads or answers) and 2 GB while awake, one copy at
+most, asleep after 5 idle minutes. Awake 24/7 but idle that is about $29 a month, under the Starter plan's $30 of
+free credit; kept busy nonstop it could use up the credit before the month ends, and then the site pauses until
+the next month. The workspace spend limit is $0, so it never becomes a charge. A wake-up takes about 12 s (30 s on
+a strict half core). No Volumes: Modal bills their storage even when everything else has stopped.
+
+The address: https://giladtsfaty--argus.modal.run (the label below).
 
 The secret "argus-beta" holds ARGUS_FREE_KEY (the free-models key, $0 credit limit) and FEEDBACK_URL.
 """
@@ -44,7 +48,7 @@ app = modal.App("argus-beta")
 
 @app.function(
     image=image,
-    cpu=(0.5, 0.5),             # request, limit: billing never goes above half a core
+    cpu=(0.5, 1.0),             # request, limit: half a core reserved, up to one while loading or answering
     memory=(2048, 2560),        # MiB: the prepared graph needs about 1.6 GB
     max_containers=1,
     scaledown_window=300,       # asleep after 5 idle minutes; waking takes a few seconds
@@ -52,7 +56,7 @@ app = modal.App("argus-beta")
     secrets=[modal.Secret.from_name("argus-beta")],
 )
 @modal.concurrent(max_inputs=8)
-@modal.asgi_app()
+@modal.asgi_app(label="argus")   # the address: <workspace>--argus.modal.run
 def web():
     import sys
     sys.path.insert(0, "/app")

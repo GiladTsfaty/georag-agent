@@ -194,12 +194,13 @@ def test_feedback_is_capped(client, calls, monkeypatch, tmp_path):
     monkeypatch.setattr(server, "LOCAL_FEEDBACK", tmp_path / "feedback.jsonl")
     monkeypatch.setattr(server, "FEEDBACK_URL", "")
     assert client.post("/api/feedback", json={"rating": "up", "question": "q"}).status_code == 200
+    assert client.post("/api/feedback", json={"comment": "a note without a rating"}).status_code == 200
     assert client.post("/api/feedback", json={"comment": "x" * 1001}).status_code == 422
     assert client.post("/api/feedback", json={}).status_code == 400
     monkeypatch.setattr(server, "FEEDBACK_PER_VISITOR_PER_DAY", 1)
     assert client.post("/api/feedback", json={"rating": "down"}).status_code == 429
     saved = (tmp_path / "feedback.jsonl").read_text(encoding="utf-8")
-    assert '"rating": "up"' in saved
+    assert '"rating": "up"' in saved and "None" not in saved          # an unset field is an empty cell, not "None"
 
 
 def test_feedback_never_stores_a_key(client, calls, monkeypatch, tmp_path):
