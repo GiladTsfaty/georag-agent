@@ -10,7 +10,8 @@ export class MapView {
     this.handlers = handlers;   // { onAskPlace(number, label), onSource(pointer, label) }
     this.legendEl = legendEl;
     this.hintEl = hintEl;
-    this.map = L.map(el, { worldCopyJump: true, zoomControl: true }).setView([48.6, 33.5], 5);
+    // no tile fade: with it, the see-through label tiles of the zoom the map left stayed on screen, stretched
+    this.map = L.map(el, { worldCopyJump: true, zoomControl: true, fadeAnimation: false }).setView([48.6, 33.5], 5);
     // Esri's dark gray canvas: free without a key (CARTO's dark tiles now need one); labels come as a second layer
     const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas';
     L.tileLayer(`${esri}/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
