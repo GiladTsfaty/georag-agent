@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ARGUS project · beta</title>
+<meta name="description" content="Ask about the war in Ukraine and see the answer on a map, with every statement linked to its source paragraph.">
+<meta name="theme-color" content="#0a0e14">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
+<link rel="stylesheet" href="style.css">
+<script src="vendor/leaflet/leaflet.js" defer></script>
+<script src="vendor/markercluster/leaflet.markercluster.js" defer></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="ARGUS project, start page">
+    <img src="logo.svg" alt="" width="30" height="30">
+    <span class="brand-name">ARGUS</span><span class="brand-tag">project · beta</span>
+  </a>
+  <div class="top-actions">
+    <button id="key-chip" class="chip" type="button" aria-haspopup="dialog">Free mode</button>
+    <button id="new-topic" class="btn ghost" type="button" title="Start a new topic: the agent forgets the earlier questions">New topic</button>
+    <button id="help" class="btn ghost round" type="button" aria-label="How ARGUS works">?</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel" aria-label="Conversation">
+    <div id="thread" class="thread" aria-live="polite">
+      <div id="intro" class="intro">
+        <h1>Ask about the war in Ukraine.<br><span>See it on the map.</span></h1>
+        <p>ARGUS answers from a knowledge graph built from 2,286 Wikipedia articles. Every place in an answer
+          is pinned on the map, and every statement links to the paragraph it came from.</p>
+        <p class="examples-title">Try one: these show saved answers instantly</p>
+        <div id="examples" class="examples"></div>
+      </div>
+    </div>
+    <form id="ask-form" class="composer" autocomplete="off">
+      <div id="area-chip" class="area-chip" hidden></div>
+      <div class="composer-row">
+        <textarea id="question" rows="1" maxlength="500" placeholder="Ask a question, or mark an area on the map first"
+                  aria-label="Your question"></textarea>
+        <button id="ask" class="btn primary" type="submit">Ask</button>
+      </div>
+      <div class="composer-tools">
+        <button type="button" id="draw-box" class="tool" title="Mark a box on the map, then ask about it">▭ Box</button>
+        <button type="button" id="draw-point" class="tool" title="Mark a point on the map, then ask about it">◎ Point</button>
+        <label class="toggle" title="Show where each statement comes from"><input type="checkbox" id="show-cites" checked> Citations</label>
+        <span id="mode-hint" class="hint"></span>
+      </div>
+    </form>
+  </section>
+
+  <section class="mapwrap" aria-label="Map">
+    <div id="map"></div>
+    <div id="legend" class="legend"></div>
+    <div id="draw-hint" class="draw-hint" hidden></div>
+    <div id="server-state" class="server-state" hidden></div>
+  </section>
+</main>
+
+<dialog id="welcome" class="modal" aria-labelledby="welcome-title">
+  <div class="steps">
+    <section class="step" data-step="1">
+      <p class="eyebrow">Welcome · 1 of 3</p>
+      <h2 id="welcome-title">ARGUS: the war in Ukraine, on a map</h2>
+      <p>ARGUS answers questions about the Russia–Ukraine war from a <strong>knowledge graph</strong> built from
+        2,286 Wikipedia articles: 84,000 paragraphs, 15,000 places, 18,000 people, and how they connect.</p>
+      <ul class="ticks">
+        <li>Every place in an answer is <strong>pinned on the map</strong>.</li>
+        <li>Every statement <strong>cites the paragraph</strong> it came from, so you can check it.</li>
+        <li>Answers come from the graph, not from the AI's memory. When the graph has nothing, ARGUS says so.</li>
+      </ul>
+      <p class="small">ARGUS is the Corpus2GeoRAG student final project. This beta runs its question-answering agent.</p>
+    </section>
+    <section class="step" data-step="2" hidden>
+      <p class="eyebrow">How to use it · 2 of 3</p>
+      <h2>Four things to know</h2>
+      <ol class="howto">
+        <li><strong>Ask</strong> a question, or tap an example.</li>
+        <li><strong>Click the numbers.</strong> <span class="mark demo">3</span> finds pin 3 on the map;
+          <span class="mark demo src">S2</span> opens the source paragraph.</li>
+        <li><strong>Ask about an area:</strong> mark a <em>Box</em> or a <em>Point</em> on the map, then ask
+          ("Where were drone attacks here?").</li>
+        <li><strong>Follow up</strong> ("tell me more about number 3"). Changing subject? Press
+          <strong>New topic</strong>: long threads get muddled.</li>
+      </ol>
+    </section>
+    <section class="step" data-step="3" hidden>
+      <p class="eyebrow">Free or your own key · 3 of 3</p>
+      <h2>It's free to try</h2>
+      <div class="plans">
+        <div class="plan">
+          <h3>Free mode <span class="pill">default</span></h3>
+          <p>Free AI models, no sign-up. <strong>Slower</strong> (often 20–60 s) and <strong>less
+            accurate</strong>. 15 questions a day.</p>
+        </div>
+        <div class="plan best">
+          <h3>Your OpenRouter key</h3>
+          <p><strong>Claude Haiku</strong>, the model ARGUS was built and tested with. About
+            <strong>0.1–0.5¢ a question</strong>, paid from your own OpenRouter credit.</p>
+        </div>
+      </div>
+      <p class="safe">🔒 <strong>Your key stays in your browser. We never save or log it.</strong></p>
+      <p class="small beta-note">This is a <strong>beta</strong>: answers can be wrong or incomplete, so check the
+        sources. Tell us with 👍 / 👎 under each answer.</p>
+    </section>
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="btn ghost" data-welcome="back" hidden>Back</button>
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <button type="button" class="btn ghost" data-welcome="skip">Skip</button>
+    <button type="button" class="btn primary" data-welcome="next">Next</button>
+  </div>
+</dialog>
+
+<dialog id="key-dialog" class="modal" aria-labelledby="key-title">
+  <h2 id="key-title">Your OpenRouter key</h2>
+  <div id="key-status" class="key-status"></div>
+  <p>Without a key, ARGUS runs on free models. With your own key it uses <strong>Claude Haiku</strong>: better
+    answers, about 0.1–0.5¢ each, paid from your OpenRouter credit.</p>
+  <button id="oauth" type="button" class="btn primary wide">Connect with OpenRouter</button>
+  <p class="or"><span>or paste a key</span></p>
+  <div class="key-row">
+    <input id="key-input" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-…" aria-label="OpenRouter key">
+    <button id="key-save" type="button" class="btn">Use key</button>
+  </div>
+  <label class="check"><input type="checkbox" id="remember"> Remember on this device (otherwise it's forgotten when you close the tab)</label>
+  <div class="safe-box">
+    <p><strong>🔒 Your key stays in your browser. We never save or log it.</strong></p>
+    <p>It's sent with each question over an encrypted connection, used for that question's AI calls, and
+      dropped. No one else can use it. Tip: give the key a credit limit, or delete it any time, at
+      <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">openrouter.ai/settings/keys</a>.</p>
+  </div>
+  <div class="modal-actions">
+    <button id="key-remove" type="button" class="btn ghost danger">Remove my key</button>
+    <span class="grow"></span>
+    <button type="button" class="btn" data-close>Done</button>
+  </div>
+</dialog>
+
+<dialog id="source-dialog" class="modal wide" aria-labelledby="source-title">
+  <p class="eyebrow" id="source-kind">Source paragraph</p>
+  <h2 id="source-title">…</h2>
+  <p id="source-meta" class="small"></p>
+  <blockquote id="source-text" class="source-text"></blockquote>
+  <div class="modal-actions">
+    <a id="source-link" class="btn ghost" target="_blank" rel="noopener">Open the article on Wikipedia ↗</a>
+    <span class="grow"></span>
+    <button type="button" class="btn" data-close>Close</button>
+  </div>
+</dialog>
+
+<dialog id="help-dialog" class="modal" aria-labelledby="help-title">
+  <h2 id="help-title">ARGUS project · beta</h2>
+  <div class="help-buttons">
+    <button type="button" class="btn wide" id="help-welcome">What ARGUS is, and how to use it</button>
+    <button type="button" class="btn wide" id="help-tour">Take the 1-minute tour</button>
+    <button type="button" class="btn wide" id="help-report">Report a problem or idea</button>
+  </div>
+  <p class="small">Free mode: 15 questions a day per visitor. Answers can be wrong, so check the sources.
+    Your OpenRouter key, if you add one, stays in your browser and is never saved or logged by ARGUS.</p>
+  <div class="modal-actions"><span class="grow"></span><button type="button" class="btn" data-close>Close</button></div>
+</dialog>
+
+<dialog id="report-dialog" class="modal" aria-labelledby="report-title">
+  <h2 id="report-title">Report a problem or idea</h2>
+  <p class="small">What happened, or what would make ARGUS better? Please don't include personal details.</p>
+  <textarea id="report-text" rows="5" maxlength="1000" placeholder="Your note (up to 1,000 characters)"></textarea>
+  <div class="modal-actions">
+    <span class="grow"></span>
+    <button type="button" class="btn ghost" data-close>Cancel</button>
+    <button type="button" class="btn primary" id="report-send">Send</button>
+  </div>
+</dialog>
+
+<div id="tour" class="tour" hidden>
+  <div class="tour-hole"></div>
+  <div class="tour-box" role="dialog" aria-live="polite">
+    <p class="eyebrow tour-count"></p>
+    <p class="tour-text"></p>
+    <div class="tour-actions">
+      <button type="button" class="btn ghost" data-tour="end">End tour</button>
+      <span class="grow"></span>
+      <button type="button" class="btn primary" data-tour="next">Next</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

@@ -31,3 +31,6 @@ Thumbs.db
 # run is committed, with git add -f)
 eval/cache/
 eval/results/
+
+# ARGUS beta: prepared graph and local feedback
+beta/.cache/

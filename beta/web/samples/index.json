@@ -1,0 +1,5 @@
+[
+ {"question": "Who attacked the Crimean Bridge?", "note": "Every attack and its date, from several articles", "file": "crimean-bridge.json", "geo_location": null, "tour": true},
+ {"question": "What happened on 24 February 2022?", "note": "A day in the war, with sources", "file": "feb-24.json", "geo_location": null},
+ {"question": "Where did the Wagner Group fight?", "note": "An organisation's battles, on the map", "file": "wagner.json", "geo_location": null}
+]

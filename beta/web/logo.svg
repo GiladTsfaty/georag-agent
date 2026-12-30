@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ARGUS">
+  <title>ARGUS</title>
+  <rect width="64" height="64" rx="14" fill="#0f1520"/>
+  <g fill="#2dd4bf">
+    <circle cx="32" cy="7" r="2.2"/><circle cx="49.7" cy="14.3" r="2.2"/><circle cx="57" cy="32" r="2.2"/>
+    <circle cx="49.7" cy="49.7" r="2.2"/><circle cx="32" cy="57" r="2.2"/><circle cx="14.3" cy="49.7" r="2.2"/>
+    <circle cx="7" cy="32" r="2.2"/><circle cx="14.3" cy="14.3" r="2.2"/>
+  </g>
+  <path d="M12 32c5.5-8.5 12.2-12.8 20-12.8S46.5 23.5 52 32c-5.5 8.5-12.2 12.8-20 12.8S17.5 40.5 12 32z"
+        fill="none" stroke="#e6edf6" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="7.5" fill="#f5b544"/>
+  <circle cx="32" cy="32" r="3" fill="#0f1520"/>
+</svg>
