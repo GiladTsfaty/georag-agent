@@ -4,6 +4,8 @@
 // secret "argus-beta" as FEEDBACK_URL.
 // The sheet stops at MAX_ROWS notes and answers "full", so it can never grow without bound.
 
+/** @OnlyCurrentDoc */   // Google asks for access to this one sheet only, not to all of the owner's sheets
+
 const MAX_ROWS = 2000;
 const HEADER = ['time (UTC)', 'rating', 'comment', 'question', 'answer start', 'mode', 'model'];
 
