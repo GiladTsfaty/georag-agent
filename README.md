@@ -6,6 +6,7 @@ every place on a map, and nothing the knowledge graph doesn't support.**
 [![tests](https://github.com/GiladTsfaty/georag-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/GiladTsfaty/georag-agent/actions/workflows/tests.yml)
 ![Python 3.14](https://img.shields.io/badge/python-3.14-blue)
 ![License: all rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)
+[![Try the live beta](https://img.shields.io/badge/try%20it-live%20beta-2dd4bf)](https://giladtsfaty--argus.modal.run)
 
 Designed and built by **Gilad Tsfaty**, October–December 2026, as the agent of the team project
 [Corpus2GeoRAG](https://github.com/EtzionR/Corpus2GeoRAG).
@@ -13,6 +14,18 @@ Designed and built by **Gilad Tsfaty**, October–December 2026, as the agent of
 [LinkedIn](https://www.linkedin.com/in/gilad-tsfaty/) · [giladtsfaty@gmail.com](mailto:giladtsfaty@gmail.com) · [GitHub](https://github.com/GiladTsfaty)
 
 ---
+
+## Try it live (beta)
+
+**[giladtsfaty--argus.modal.run](https://giladtsfaty--argus.modal.run)** · ARGUS, the agent as a public site: ask a
+question, see every place on the map, and open the source paragraph behind every claim.
+
+- **Free to try, no sign-up.** Free AI models, 15 questions a day. They're slower and less accurate.
+- **With your own [OpenRouter](https://openrouter.ai) key** it runs on Claude Haiku, the model it was built and tested
+  with, for about 0.1–0.5¢ a question. The key stays in your browser and is never saved.
+- If nobody has used it for a few minutes, the first load takes about 12 seconds while the server wakes up.
+- It's a beta: answers can be wrong, so check the sources, and tell me with 👍 / 👎.
+- The site's code: [`beta/` on the `beta-site` branch](https://github.com/GiladTsfaty/georag-agent/tree/beta-site/beta).
 
 ## Demo
 
