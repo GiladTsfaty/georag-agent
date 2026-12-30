@@ -21,8 +21,11 @@ FREE = "sk-or-v1-freefreefreefreefree"
 
 
 class FakeClient:
-    def __init__(self, key, model):
-        self.key, self.model = key, model
+    def __init__(self, key, model, max_tokens=None):
+        self.key, self.model, self.max_tokens = key, model, max_tokens
+
+    def model_copy(self, update=None):
+        return FakeClient(self.key, self.model, (update or {}).get("max_tokens", self.max_tokens))
 
     def with_fallbacks(self, rest, exceptions_to_handle=()):
         return FakeChain([self, *rest])
@@ -36,6 +39,10 @@ class FakeChain:
 def parts(llm):
     clients = llm.clients if isinstance(llm, FakeChain) else [llm]
     return [c.key for c in clients], [c.model for c in clients]
+
+
+def caps(llm):
+    return {c.max_tokens for c in (llm.clients if isinstance(llm, FakeChain) else [llm])}
 
 
 class FakeResult:
@@ -53,11 +60,13 @@ def calls(monkeypatch):
     seen = []
 
     def fake_run(question, gi, llm, area=None, history=None, map_radius_m=None, deep_llm=None):
-        record = {"question": question, "llm": parts(llm), "deep": parts(deep_llm), "history": history}
+        record = {"question": question, "llm": parts(llm), "deep": parts(deep_llm), "history": history, "caps": caps(llm)}
         server.topic_check.check("plan", "ret", gi, llm)   # what pipeline.run does: goes through the beta's wrapper
         record["check_llm"] = check_got[-1]
         if "slow" in question:
             time.sleep(0.2)
+        if "stuck" in question:
+            time.sleep(0.6)
         if "boom" in question:
             raise RuntimeError(f"failed with {llm.clients[0].key if isinstance(llm, FakeChain) else llm.key}")
         if "agent-error" in question:
@@ -93,7 +102,8 @@ def test_own_key_pays_for_every_call_and_digs_deeper_on_haiku(client, calls):
     assert r.status_code == 200 and r.json()["mode"] == "own"
     keys, models = calls[0]["llm"]
     assert set(keys) == {KEY_A}
-    assert models == [server.agent.MODEL, *server.agent.FALLBACK_MODELS]
+    assert models == [server.agent.MODEL]                           # Haiku only: no slow free fallback
+    assert calls[0]["caps"] == {server.MAX_OUTPUT_TOKENS}           # OpenRouter holds back only what a call may cost
     assert calls[0]["deep"] == calls[0]["llm"]                      # dig deeper: the same model
     assert server.agent.DEEP_MODEL not in calls[0]["deep"][1]       # never Sonnet in the beta
     assert calls[0]["check_llm"] is not None                        # the box check may use the model
@@ -104,6 +114,7 @@ def test_no_key_runs_free_models_on_the_free_key_without_the_llm_check(client, c
     assert r.status_code == 200 and r.json()["mode"] == "free"
     keys, models = calls[0]["llm"]
     assert set(keys) == {FREE} and models == server.FREE_MODELS
+    assert calls[0]["caps"] == {server.MAX_OUTPUT_TOKENS}
     assert all(m.endswith(":free") or m == "openrouter/free" for m in models)
     assert calls[0]["check_llm"] is None                            # word rule only: free models allow 20 calls a minute
 
@@ -203,3 +214,19 @@ def test_pages_forbid_outside_scripts_and_big_bodies(client, calls):
     assert "script-src 'self'" in r.headers["content-security-policy"]
     r = client.post("/api/ask", content=b"x" * (server.MAX_BODY_BYTES + 1), headers={"content-type": "application/json"})
     assert r.status_code == 413
+
+
+def test_the_box_check_sends_fewer_calls_at_once():
+    assert server.topic_check.WORKERS == server.CHECK_AT_ONCE < 40
+
+
+def test_a_stuck_question_is_given_up_and_its_free_slot_freed_when_it_really_ends(client, calls, monkeypatch):
+    monkeypatch.setattr(server, "ANSWER_DEADLINE_S", 0.1)
+    slots = threading.BoundedSemaphore(server.FREE_AT_ONCE)
+    monkeypatch.setattr(server, "_free_slots", slots)
+    r = ask(client, question="stuck question")
+    assert r.status_code == 504 and "over 2 minutes" in r.json()["error"] and "own key" in r.json()["error"]
+    assert slots._value == server.FREE_AT_ONCE - 1                  # still answering in the background
+    time.sleep(1.0)
+    assert slots._value == server.FREE_AT_ONCE
+    assert ask(client, question="stuck again", key=KEY_A).status_code == 504

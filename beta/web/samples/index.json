@@ -1,5 +1,59 @@
 [
- {"question": "Who attacked the Crimean Bridge?", "note": "Every attack and its date, from several articles", "file": "crimean-bridge.json", "geo_location": null, "tour": true},
- {"question": "What happened on 24 February 2022?", "note": "A day in the war, with sources", "file": "feb-24.json", "geo_location": null},
- {"question": "Where did the Wagner Group fight?", "note": "An organisation's battles, on the map", "file": "wagner.json", "geo_location": null}
+ {
+  "question": "Who attacked the Crimean Bridge?",
+  "note": "Every attack and its date, from several articles",
+  "file": "crimean-bridge.json",
+  "geo_location": null,
+  "tour": true
+ },
+ {
+  "question": "What happened on 24 February 2022?",
+  "note": "A day in the war, with sources",
+  "file": "feb-24.json",
+  "geo_location": null
+ },
+ {
+  "question": "Where did the Wagner Group fight?",
+  "note": "An organisation's battles, on the map",
+  "file": "wagner.json",
+  "geo_location": null
+ },
+ {
+  "question": "Where were drone attacks in this area?",
+  "note": "A box drawn over the Donbas",
+  "file": "donbas-drones.json",
+  "geo_location": {
+   "type": "Polygon",
+   "coordinates": [
+    [
+     [
+      36.6,
+      47.0
+     ],
+     [
+      40.2,
+      47.0
+     ],
+     [
+      40.2,
+      49.4
+     ],
+     [
+      36.6,
+      49.4
+     ],
+     [
+      36.6,
+      47.0
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "question": "Tell me about Mariupol",
+  "note": "A city: what happened there",
+  "file": "mariupol.json",
+  "geo_location": null
+ }
 ]

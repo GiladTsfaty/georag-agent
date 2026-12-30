@@ -66,8 +66,10 @@ export async function startOAuth(remember) {
   sessionStorage.setItem('argus.pkce', verifier);
   sessionStorage.setItem('argus.remember', remember ? '1' : '0');
   const callback = location.origin + location.pathname;
+  // the new key is suggested a $2 credit limit and a name; the visitor can change both on OpenRouter's page
   location.href = `https://openrouter.ai/auth?callback_url=${encodeURIComponent(callback)}`
-    + `&code_challenge=${b64url(new Uint8Array(digest))}&code_challenge_method=S256`;
+    + `&code_challenge=${b64url(new Uint8Array(digest))}&code_challenge_method=S256`
+    + '&limit=2&key_label=ARGUS%20beta';
 }
 
 /** After OpenRouter sends the visitor back with ?code=..., trade the code for the visitor's new key. */

@@ -19,12 +19,20 @@ with every statement linked to its source paragraph. It replaces the team's Stre
   - "Connect with OpenRouter" uses OpenRouter's OAuth PKCE sign-in, so no password or secret ever reaches ARGUS.
 - **Visitor without a key: free mode.** It uses free models on the site's own key `ARGUS_FREE_KEY`.
   - That key has a **$0 credit limit**, so it can only call free models.
+  - OpenRouter lets free models' providers keep prompts and train on them. The site says so in the welcome screen and the help box.
   - The agent's fallback to `OPENROUTER_API_KEY` is switched off: the server removes that variable at start, so it never uses a key nobody sent.
 
 ## Models
 
 - **With a key:** Claude Haiku (`agent.MODEL`). "Dig deeper" also uses Haiku. The team app uses Sonnet for it; here it costs a fraction of a cent instead of about 3¢.
+  - Haiku only: the agent's fallback to the free router is left out. When Haiku refused calls, the free router took minutes a call; now a failed check call leaves its places to the check's word rule.
+  - Measured 2026-12-30: 0.1–0.33¢ a question; a box question about 1.8¢ (44 calls, 13 s, on Modal too).
+- **Every call is capped at 8,000 output tokens** (`MAX_OUTPUT_TOKENS`). Without a cap, OpenRouter holds back a call's largest possible cost while it runs (Haiku: 6.4¢) and refuses calls with 402 once the key's credit can't cover all the calls in flight. The box check's 40 parallel calls failed that way on a key with $1.5 left. With the cap, 12 calls at once (`CHECK_AT_ONCE`) need about 5¢ of credit.
+- **Each question has 2 minutes** (`ANSWER_DEADLINE_S`): a slow free model can keep a call open for minutes, and Modal ends a web request at 150 s.
 - **Free mode:** `FREE_MODELS` in `server.py`. These are the free models that answered the agent's structured calls in our test, with OpenRouter's free router as the last resort.
+  - The test (2026-12-30): 11 free models with tool support, 3 questions each, on the free key. Best: Nemotron 3 Ultra (3–34 s a question), Particle-1 (10–50 s), Nemotron 3.5 Super (20–118 s).
+  - Gemma 4 (31B and 26B), GLM 5.3 and Intellect-4 failed every structured call. Nemotron 3.5 Lightning took over 4 minutes a question; the free router 72–739 s.
+  - Free models come and go: rerun `python check_free_models.py [model ...]` now and then (costs nothing: it runs on the free key).
   - Free mode skips the box-question check step, which makes 10–40 calls. Free models allow 20 calls a minute, so the check's word rule runs instead.
 
 ## Limits

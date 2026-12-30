@@ -7,9 +7,14 @@ shared with strangers needs:
   used for that question's AI calls and then dropped: never stored, never logged. A question without a key runs
   on free models with the site's own key (ARGUS_FREE_KEY), which has a $0 credit limit, so it can't cost money.
   The agent's fallback to OPENROUTER_API_KEY is switched off: no other key is ever used.
-- The beta's models. With the visitor's key: Claude Haiku (agent.MODEL), and "dig deeper" uses Haiku too (the
-  team app uses Sonnet for it). Free: FREE_MODELS, tested on the agent's structured calls, then OpenRouter's free
-  router.
+- The beta's models. With the visitor's key: Claude Haiku (agent.MODEL) only, and "dig deeper" uses Haiku too (the
+  team app uses Sonnet for it, and falls back to free models). Free: FREE_MODELS, tested on the agent's structured
+  calls, then OpenRouter's free router.
+- Every call is capped at MAX_OUTPUT_TOKENS. Without a cap OpenRouter holds back a call's largest possible cost
+  (Haiku: 128k tokens, 6.4 cents) while it runs, and refuses calls (402) once a key's credit can't cover all the
+  calls in flight: the box check's parallel calls failed on a key with $1.5 left.
+- Each question has ANSWER_DEADLINE_S: a slow free model can keep a call open for minutes, and Modal ends a web
+  request at 150 s.
 - Free mode skips the box-question check step (topic_check): it makes 10-40 calls and free models allow 20 a
   minute. The check's word rule runs instead.
 - Limits that keep one shared free server usable: free questions per visitor per day, questions per visitor per
@@ -29,6 +34,7 @@ import sys
 import threading
 import time
 import traceback
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
@@ -63,16 +69,23 @@ LOCAL_FEEDBACK = HERE / ".cache" / "feedback.jsonl"           # used only when F
 
 # --- Models ------------------------------------------------------------------------------------------------
 
-PAID_MODELS = [agent.MODEL, *agent.FALLBACK_MODELS]   # Haiku, then the free router if a call fails (no credit)
-# Free models that answered the agent's structured calls in our test (beta/README.md), best first; the free
-# router picks a random free model and is only the last resort.
-FREE_MODELS = ["openrouter/free"]
+CHECK_AT_ONCE = 12             # the box check's parallel calls (the agent sends 40): fewer 429s, less CPU at once
+MAX_OUTPUT_TOKENS = 8000       # per call; the agent's longest answer so far is about 1,000 tokens
+
+# Haiku only. The agent's fallback, the free router, took up to minutes a call when Haiku refused calls; now a
+# failed check call leaves its places to the check's word rule, and a failed answer is an error the visitor sees.
+PAID_MODELS = [agent.MODEL]
+# Free models that answered all of the agent's structured calls in our test (2026-12-30, 11 free models with tools,
+# 3 questions each), fastest first: 3-34 s, 10-50 s, 20-118 s a question. Gemma 4, GLM 5.3 and Intellect-4 failed
+# every structured call. The free router picks a random free model (72-739 s): only when the three refuse calls.
+FREE_MODELS = ["nvidia/nemotron-3-ultra-550b-a55b:free", "particle-ai/particle-1:free",
+               "nvidia/nemotron-3.5-super-vl:free", "openrouter/free"]
 
 
 def _chain(key: str, models: list):
     """One client per model on this key; a failed call goes to the next model (as agent.get_llm does)."""
     import openai
-    first, *rest = [agent._client(key, m) for m in models]
+    first, *rest = [agent._client(key, m).model_copy(update={"max_tokens": MAX_OUTPUT_TOKENS}) for m in models]
     return first.with_fallbacks(rest, exceptions_to_handle=(openai.APIError,)) if rest else first
 
 
@@ -87,6 +100,7 @@ def _check(plan, ret, gi, llm):
 
 
 topic_check.check = _check   # pipeline.run calls topic_check.check at call time, so it gets this one
+topic_check.WORKERS = CHECK_AT_ONCE
 
 
 # --- Keys never reach a log ---------------------------------------------------------------------------------
@@ -147,6 +161,12 @@ def load_graph() -> None:
         logger.exception("graph failed to load")
     finally:
         _ready.set()
+    try:   # the AI client library loads on first use, which takes seconds on half a core: load it now, not on a question
+        start = time.time()
+        _chain("sk-or-warm-up-only", PAID_MODELS)
+        logger.warning("AI client ready in %.1f s", time.time() - start)
+    except Exception:
+        pass
 
 
 # --- Limits -------------------------------------------------------------------------------------------------
@@ -156,6 +176,7 @@ PER_VISITOR_PER_HOUR = 40
 FEEDBACK_PER_VISITOR_PER_DAY = 20
 FREE_RESERVE = 100             # leave this many of the account's free requests a day for its other uses
 FREE_AT_ONCE = 2               # free models allow 20 requests a minute; a question makes 2-10
+ANSWER_DEADLINE_S = 120        # then the visitor gets a message; Modal cuts a request at 150 s
 MAX_HISTORY_TURNS = 4          # the agent reads the last 3 turns
 MAX_BODY_BYTES = 256_000
 
@@ -347,15 +368,30 @@ def ask(body: AskBody, request: Request, x_openrouter_key: Optional[str] = Heade
     if not _free_slots.acquire(timeout=30):
         counter.give_back(visitor, today())
         return error("Free mode is busy right now. Try again in a minute.", 429)
-    try:
-        return _run(body, FREE_KEY, free=True, free_left_today=you)
-    finally:
-        _free_slots.release()
+    return _run(body, FREE_KEY, free=True, release=_free_slots.release, free_left_today=you)
 
 
-def _run(body: AskBody, key: str, free: bool, **extra):
+# Answers run here, so a question can be given up at ANSWER_DEADLINE_S. A given-up answer still finishes in the
+# background (its free slot is freed only then), but nobody waits for it.
+_answers = ThreadPoolExecutor(max_workers=12, thread_name_prefix="answer")
+
+
+def _run(body: AskBody, key: str, free: bool, release=None, **extra):
     try:
-        result = answer(body.question, body.geo_location, body.history, key, free)
+        job = _answers.submit(answer, body.question, body.geo_location, body.history, key, free)
+    except Exception:
+        if release:
+            release()
+        raise
+    if release:
+        job.add_done_callback(lambda _: release())
+    try:
+        result = job.result(timeout=ANSWER_DEADLINE_S)
+    except TimeoutError:
+        logger.warning("question given up after %s s (%s)", ANSWER_DEADLINE_S, "free" if free else "own key")
+        return error("This question took over 2 minutes, so we stopped waiting. "
+                     + ("Free models are sometimes this slow: try again, or add your own key."
+                        if free else "Please try again, or ask something narrower."), 504)
     except agent.InvalidRequestError as e:
         return error(str(e), 400)
     except agent.LLMNotConfiguredError:
